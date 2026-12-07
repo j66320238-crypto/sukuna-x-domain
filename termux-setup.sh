@@ -23,7 +23,7 @@ pkg install -y python clang libjpeg-turbo zlib binutils git termux-tools
 
 echo -e "${Y}🐍 [3/4] Installing Python libraries…${N}"
 python -m pip install --upgrade pip
-pip install telethon tgcrypto pillow
+python -m pip install -r requirements.txt
 
 echo -e "${Y}🔋 [4/4] Keeping Termux awake (wake-lock)…${N}"
 termux-wake-lock 2>/dev/null || true

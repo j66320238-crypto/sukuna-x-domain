@@ -5791,9 +5791,11 @@ def register_botcontroller(client):
             pass
 
     try:
-        asyncio.create_task(_prewarm_bots())
-    except Exception:
-        pass
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    if loop is not None:
+        loop.create_task(_prewarm_bots())
 
     # ── .fixprivacy — manual privacy repair (owner only) ────────────────
     @_on(r"^\.fixprivacy\s*$")

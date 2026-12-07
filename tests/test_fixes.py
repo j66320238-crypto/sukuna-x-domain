@@ -10,6 +10,7 @@ sys.path.insert(0, BASE)
 from telethon import events  # noqa: E402
 
 import core  # noqa: E402
+import plugins.raid as raid  # noqa: E402
 from plugins.raid import (  # noqa: E402
     _build_raid_message, _load_raid_text, _has_saved_raid_text,
     _save_raid_text, _delete_raid_text, RAID_DATA_FILE, register_raid,
@@ -17,7 +18,7 @@ from plugins.raid import (  # noqa: E402
 from plugins.info import _clean_history_text  # noqa: E402
 
 
-def test_raid_message_builder():
+def test_raid_message_builder(tmp_path, monkeypatch):
     # default format: "<name> <text> <mention>"
     msg = _build_raid_message("kya kar rhe ho", 123, "mintu")
     assert msg == 'mintu kya kar rhe ho <a href="tg://user?id=123">mintu</a>', msg
@@ -40,26 +41,15 @@ def test_raid_message_builder():
     assert "&lt;b&gt;bold&lt;/b&gt; &amp; more" in msg
     print("  ✓ HTML escaping")
 
-    # default text fallback + persistence (restore original file after)
-    orig = None
-    if os.path.exists(RAID_DATA_FILE):
-        with open(RAID_DATA_FILE, "r", encoding="utf-8") as fh:
-            orig = fh.read()
-        os.remove(RAID_DATA_FILE)
-    try:
-        assert _load_raid_text() == "kya kar rhe ho"
-        assert not _has_saved_raid_text()
-        _save_raid_text("oye {name}")
-        assert _has_saved_raid_text()
-        assert _load_raid_text() == "oye {name}"
-        _delete_raid_text()
-    finally:
-        if orig is not None:
-            with open(RAID_DATA_FILE, "w", encoding="utf-8") as fh:
-                fh.write(orig)
-        else:
-            _save_raid_text("kya kar rhe ho")
-    print("  ✓ raid text persistence + default fallback (file restored)")
+    # Default text fallback + persistence, isolated from project/user data.
+    monkeypatch.setattr(raid, "RAID_DATA_FILE", str(tmp_path / "raid_data.json"))
+    assert _load_raid_text() == "hi"
+    assert not _has_saved_raid_text()
+    _save_raid_text("Hello {name}")
+    assert _has_saved_raid_text()
+    assert _load_raid_text() == "Hello {name}"
+    _delete_raid_text()
+    print("  ✓ raid text persistence + default fallback (temporary file)")
 
 
 def test_sg_cleaner():
@@ -157,7 +147,9 @@ class FakeEvent:
         return FakeReplyMsg() if self._with_reply else None
 
 
-async def test_raid_and_rclone_handlers():
+async def test_raid_and_rclone_handlers(tmp_path, monkeypatch):
+    monkeypatch.setattr(raid, "RAID_DATA_FILE", str(tmp_path / "raid_data.json"))
+    raid._save_raid_text("kya kar rhe ho")
     c = FakeClient()
     register_raid(c)
 

@@ -14,14 +14,18 @@ Core engine lives in core/ — split into config, safety, store, accounts, etc.
 Easy to update: `git pull` + `bash start.sh` or `.update` inside Telegram.
 """
 import asyncio
-import fcntl               # v7.4.2: instance-lock (double-start guard)
-import logging          # v7.2 fix: pehle yahan import nahi tha → file-log silently kaam nahi karta tha
+import logging
 import os
 import sys
 import time
 import platform
 import signal
 from logging.handlers import RotatingFileHandler
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 # ── core engine (well-structured) ────────────────────────────────────────
 import core
@@ -95,17 +99,27 @@ def _acquire_instance_lock():
     """
     try:
         os.makedirs(DATA_DIR, exist_ok=True)
-        fh = open(os.path.join(DATA_DIR, "sukuna.lock"), "w")
+        fh = open(os.path.join(DATA_DIR, "sukuna.lock"), "a+b")
         try:
-            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if os.name == "nt":
+                fh.seek(0, os.SEEK_END)
+                if fh.tell() == 0:
+                    fh.write(b"\0")
+                    fh.flush()
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except (OSError, BlockingIOError):
             fh.close()
             return None
-        fh.write(str(os.getpid()))
+        fh.seek(0)
+        fh.truncate()
+        fh.write(str(os.getpid()).encode("ascii"))
         fh.flush()
-        return fh                     # fd open rakho — process exit par lock release
+        return fh
     except Exception:
-        return None                   # lock lag nahi paya (FS support?) — warn bhi mat
+        return None
 
 
 async def main() -> None:
@@ -116,9 +130,8 @@ async def main() -> None:
             "   ──────────────────────────────────────────────\n"
             "   • Only ONE instance per account is allowed —\n"
             "     two instances = session corruption + 'database is locked'.\n"
-            "   • Check status:   ps aux | grep userbot\n"
-            "   • Stop it:        bash sukuna_stop.sh\n"
-            "   • Then start:     screen -dmS sukuna bash sukuna_run.sh\n"
+            "   • Check for an existing process in Task Manager (Windows) or with `ps aux | grep userbot` (Linux).\n"
+            "   • Stop the existing process before starting another instance.\n"
         )
         log.critical("Double-start BLOCKED by instance lock (pid %s)", os.getpid())
         sys.exit(77)                  # supervisor isko 60s backoff samajhta hai

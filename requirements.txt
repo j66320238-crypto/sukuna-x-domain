@@ -1,10 +1,14 @@
-# SUKUNA-X DOMAIN v7.0 — required
+# Core runtime dependencies
 telethon>=1.34.0
-tgcrypto>=1.2.5
 pillow>=9.0.0
 
-# optional (enables CPU/RAM in .stats / .sysinfo — auto-detected)
+# Optional: faster Telegram crypto when a compatible wheel is available.
+# This is intentionally not required because some Python/OS combinations need
+# a native compiler to build tgcrypto.
+# tgcrypto>=1.2.5
+
+# Optional system statistics in .stats / .sysinfo
 psutil>=5.9.0
 
-# v7.10 music engine — full songs from YouTube
+# Optional music features
 yt-dlp>=2025.1.1

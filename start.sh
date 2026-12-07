@@ -17,12 +17,12 @@ echo "  ✦ ━━━━━━━━━━━━━━━━━━━━━━�
 echo -e "${N}"
 
 PY=python3
-command -v $PY >/dev/null 2>&1 || { echo "❌ python3 not found — install Python 3.8+ first."; exit 1; }
+command -v $PY >/dev/null 2>&1 || { echo "Python 3 was not found. Install Python 3.10 or newer first."; exit 1; }
 
 install_deps() {
     echo -e "${Y}📦 Installing dependencies…${N}"
-    $PY -m pip install --user --upgrade telethon tgcrypto pillow 2>/dev/null \
-      || $PY -m pip install --upgrade telethon tgcrypto pillow
+    $PY -m pip install --user --upgrade -r requirements.txt 2>/dev/null \
+      || $PY -m pip install --upgrade -r requirements.txt
 }
 
 if [ "$1" = "--install" ]; then install_deps; fi

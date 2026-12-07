@@ -255,7 +255,7 @@ def test_botfather_engine():
 
 def test_profile_meta_missing():
     meta, photos, err = _load_profile_meta("aaisa_koi_profile_nahi_hai")
-    assert meta is None and photos == [] and "nahi mila" in err
+    assert meta is None and photos == [] and "not found" in err.lower()
     print("  ✓ loadprofileb: missing profile → clear error (no crash)")
 
 

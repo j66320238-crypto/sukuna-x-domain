@@ -1,127 +1,65 @@
-# ⚡ SUKUNA-X DOMAIN v7.3 — START HERE (well-structured)
+# Start Here
 
-**🤖 NEW: BotController** — `.addbottoken <token>` se bots add karo, phir `.spamb` / `.raidb` / `.roseb` / `.cloneb` se army control karo. Poora list: `.bchelp`
+## 1. Requirements
 
-## 🩺 Commands kaam nahi kar rahe? (READ THIS FIRST)
+- Python 3.10 or newer
+- Telegram API ID and API hash from [my.telegram.org](https://my.telegram.org)
+- A test Telegram account and private test chat are strongly recommended
 
-1. **`python userbot.py` chalao** — `bot.py` sirf TEST-BOT mode hai, usme
-   BotController commands **NAHI** hote. (`bash start.sh` bhi sahi hai.)
-2. **Update ke baad RESTART karo** — naya code tabhi load hota hai.
-3. Telegram me **`.bccheck`** likho — 30 sec me poora diagnosis:
-   Python/Telethon version, API creds, data dirs, kitne bots + kaun online,
-   RRT/CopyCat state. Jo line ❌ hai uska fix hint wahi likha hai.
-4. v7.4.1 se koi command crash ho to chat me **❌ error reply** dikhta hai —
-   uska screenshot bhejo, saath me `.bccheck` ka output bhi.
-5. Purane error-wale commands (`.drraid`, purana `.stopraid`) hata diye gaye —
-   ab **`.rrt` / `.rrtb`** (reply-raid) aur **`.stopraid`** use karo.
+## 2. Windows
 
-## 0. What changed? (well-structured)
+Run PowerShell from the project folder:
 
-Old versions were single-file `userbot.py` (10k lines). v7.0 is **fully modular**:
-
-- `userbot.py` = 255 lines bootstrapper only
-- `core/` = 11 files (config, safety, store, accounts, helpers, decorators, banner, ui, client, state, __init__)
-- `plugins/` = 24 plugins (including new `farmer.py` + **`botcontroller.py` — Multi-Bot Army control**)
-- `data/` auto-created, gitignored — sessions & logs never overwritten on `git pull`
-
-**Easy upgrade:** just `git pull` — your data stays safe.
-
-## 1. Termux one-command
-
-```bash
-pkg update -y && pkg install -y git
-git clone https://github.com/j66320238-crypto/sukuna-x-domain.git
-cd sukuna-x-domain
-bash termux-setup.sh
+```powershell
+.\setup-windows.ps1
+.\start-windows.bat
 ```
 
-## 2. PC / VPS
+The setup script creates a local `.venv` if needed and installs `requirements.txt`. It does not remove project files. On first launch, follow the prompts to configure credentials and authenticate.
+
+## 3. Linux / Termux
 
 ```bash
-git clone https://github.com/j66320238-crypto/sukuna-x-domain.git
-cd sukuna-x-domain
-pip install telethon tgcrypto pillow
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 python userbot.py
-# or bash start.sh
 ```
 
-First run asks API_ID/HASH from https://my.telegram.org → saved to `data/accounts.json` → OTP → done.
+For Termux-specific package setup, see `termux-setup.sh` and inspect it before running.
 
-## 3. Updates (easy)
+## 4. First-run checklist
 
-Telegram:
-```
-.update
-.restart
-```
-Terminal:
+1. Keep `data/` private; it can contain account credentials and Telegram sessions.
+2. Do not share session files, API hashes, bot tokens, or logs that contain personal information.
+3. In Telegram, use `.doctor` to check setup and optional dependencies without displaying credential values.
+4. Use `.healthcheck` for a shorter runtime check and `.datausage` for local data size (without file names).
+5. Use `.version` to show the app, Python, and Telethon versions.
+6. Use `.help` and `.menu` to browse the commands currently loaded by the bot.
+
+## 5. Test
+
 ```bash
-git pull
-bash start.sh
+python -m pip install pytest
+python -m pytest -q
 ```
 
-## 4. Farmer (baka12.py engine)
+The tests use offline fakes. Avoid running `selftest.py` against real chats unless you fully understand its actions and are using an account and chat you control.
 
-```
-.mstart mixed 100 8 9 7
-.mstart smart 6 10 8
-.mhelp
-.mjobs
-.mstatus
-.mstop
-```
+## 6. Troubleshooting
 
-Full list: `.help farmer`
+- **`No module named telethon`** — activate `.venv`, then install `requirements.txt`.
+- **`tgcrypto` is optional** — it is not installed by default because some systems need a native compiler. The bot runs without it; install it separately only if a compatible wheel is available.
+- **A command is missing** — restart the client and inspect startup logs for plugin load failures.
+- **`.update` is unavailable** — this supplied ZIP is not a Git checkout; download a reviewed release or configure a Git remote before using Git-based updates.
+- **Authentication/session issue** — do not post session files or credentials in issue reports. Re-authenticate only after backing up any data you need.
 
-## 5. Core commands
+## 7. Project structure
 
-```
-.alive
-.help
-.help farmer
-.tasks
-.stop
-.restart
-.update
-.crashlog
-.anims
-.limits
-.safemode fast|normal|paranoid
-```
+- `core/` — shared runtime, storage, safety checks, and interactive interface
+- `plugins/` — feature modules loaded automatically
+- `tests/` — offline tests
+- `docs/legacy/` — retained copies of the original language-mixed guides
 
-## 6. Adding your own plugin (easy)
-
-Create `plugins/hello.py`:
-
-from core import *
-def register_hello(client):
-    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.hello$"))
-    async def _h(event):
-        await event.edit("Hello ✦ DOMAIN")
-COMMANDS_HELLO = {"description": "Hello", "commands": [(".hello", "say hello")]}
-
-Then `.restart` → `.help hello`
-
-## 7. Structure for GitHub
-
-```
-sukuna-x-domain/
-├── userbot.py (255 lines)
-├── core/ (11 files)
-├── plugins/ (24 files)
-├── data/ (gitignored, auto-created)
-├── start.sh, termux-setup.sh, bot.py, requirements.txt, .gitignore
-└── README.md, START-HERE.md
-```
-
-Push this to https://github.com/j66320238-crypto/sukuna-x-domain.git
-
-## 8. Troubleshooting
-
-- `No module named telethon` → pip install telethon tgcrypto pillow
-- Pillow fails Termux → pkg install clang libjpeg-turbo zlib
-- `.update` not a git repo → you used zip, clone instead
-- FloodWait → normal, engine slows down
-- Session expired → rm -rf data/*.session, re-login
-
-Enjoy — SUKUNA-X DOMAIN v7.0 PHANTOM EDITION 👑
+See `README.md`, `COMMANDS-LIST.txt`, `BOTCONTROLLER_COMMANDS.txt`, and `SECURITY.md` for additional information.

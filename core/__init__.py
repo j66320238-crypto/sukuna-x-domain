@@ -101,7 +101,7 @@ except ImportError:
         "\n⛔  Telethon is NOT installed — that's why nothing runs.\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         "  Run this once, then start the bot again:\n\n"
-        "      pip install telethon tgcrypto pillow\n"
+        "      python -m pip install -r requirements.txt\n"
         "      python userbot.py\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
     )
@@ -147,6 +147,12 @@ from .decorators import flood_safe
 from .banner import _BANNER, print_banner
 
 # ── logging ──────────────────────────────────────────────────────────────
+try:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+except (OSError, ValueError):
+    pass
+
 logging.basicConfig(
     format="%(asctime)s │ %(levelname)-7s │ %(name)-18s │ %(message)s",
     level=logging.INFO,

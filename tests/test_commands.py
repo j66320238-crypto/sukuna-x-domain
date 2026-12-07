@@ -157,7 +157,9 @@ CMDS = [
     ".petest", ".premiumsticker off", ".pemoji hello 🙂",
     ".pblist", ".pbdel nope", ".pbsave", ".pbload nope",
     ".anims", ".limits", ".antiban", ".safemode on", ".safemode normal",
-    ".raksha status", ".warmup", ".mock hello", ".shrug", ".lenny",
+    ".raksha status", ".warmup", ".doctor", ".plugcheck", ".datausage",
+    ".healthcheck", ".version",
+    ".mock hello", ".shrug", ".lenny",
     ".8ball will it work", ".choose a | b", ".roll", ".flip hi", ".shout yo",
     ".json", ".getid", ".stopautodp",
 ]

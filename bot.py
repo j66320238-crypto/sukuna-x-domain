@@ -7,8 +7,8 @@
 ║  Test commands on your OWN bot (from @BotFather) instead of your     ║
 ║  main account — so testing never touches your real ID.               ║
 ║                                                                      ║
-║      python bot.py                     (asks for token)              ║
-║      BOT_TOKEN="123:abc" python bot.py                             ║
+║      python bot.py                     (asks for token + owner ID)    ║
+║      BOT_TOKEN="123:abc" OWNER_ID=123456 python bot.py               ║
 ╚══════════════════════════════════════════════════════════════════════╝
 
 Commands (owner-only):
@@ -26,7 +26,7 @@ try:
     from telethon import TelegramClient, events
     from telethon.errors import FloodWaitError
 except ImportError:
-    print("❌ Telethon missing → pip install telethon tgcrypto")
+    print("Telethon is missing. Run: python -m pip install -r requirements.txt")
     sys.exit(1)
 
 from core import (resolve_credentials, throttle, safe_sleep, note_flood,
@@ -62,8 +62,12 @@ async def main():
     if own.isdigit():
         OWNER_ID = int(own)
     else:
-        raw = input("👑 Your Telegram user-ID (owner-only control, 0 = anyone): ").strip()
-        OWNER_ID = int(raw) if raw.isdigit() else 0
+        raw = input("👑 Your Telegram user-ID (owner-only control; required): ").strip()
+        OWNER_ID = int(raw) if raw.isdigit() and int(raw) > 0 else None
+    if OWNER_ID is None:
+        print("❌ A valid owner ID is required; test-bot commands remain locked.")
+        await client.disconnect()
+        return
     print("🛡  Anti-ban engine active:", safety_line())
 
     @client.on(events.NewMessage(pattern=r"^/start$"))
