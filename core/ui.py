@@ -341,6 +341,33 @@ def _sep(char="─", n=28) -> str:
 # ────────────────────────────────────────────────────────────────────────
 #  TEXT RENDERERS (shared by .help text menu and button fallbacks)
 # ────────────────────────────────────────────────────────────────────────
+def _brand_header_line() -> str:
+    from .inline_menu import brand_name, brand_icon, brand_version, menu_cfg_load
+    c = menu_cfg_load()
+    bn = brand_name(c)
+    bi = brand_icon(c, "⚡")
+    bv = brand_version(c)
+    lines = []
+    if bn:
+        lines.append(f"✦━━━━━━〔 {bi + ' ' if bi else ''}**{bn}**{' ' + bi if bi else ''} 〕━━━━━━✦")
+    if bv:
+        lines.append(f"        👑 **{bv}** 👑")
+    return "\n".join(lines)
+
+
+def _brand_footer_tag() -> str:
+    from .inline_menu import brand_name, brand_version, menu_cfg_load
+    c = menu_cfg_load()
+    parts = []
+    bn = brand_name(c)
+    bv = brand_version(c)
+    if bn:
+        parts.append(bn)
+    if bv:
+        parts.append(bv)
+    return " ".join(parts)
+
+
 def _render_home_text(page: int) -> str:
     mods = _ordered_modules()
     total = len(mods)
@@ -367,9 +394,9 @@ def _render_home_text(page: int) -> str:
     if page < pages:
         nav.append(f"`.help {page + 1}` ▶")
 
+    bh = _brand_header_line()
     return (
-        f"✦━━━━━━〔 ⚡ **SUKUNA-X DOMAIN** ⚡ 〕━━━━━━✦\n"
-        f"        👑 **v{BOT_VERSION} PHANTOM EDITION** 👑\n"
+        (f"{bh}\n" if bh else "") +
         f"🧩 `{total}` plugins • ⌨️ `{_total_commands()}` cmds • ⏱ `{uptime}`\n"
         f"{_sep()}\n"
         f"📚 **HELP MENU** — Page {page}/{pages}\n"
@@ -399,10 +426,11 @@ def _render_module_text(mod: str) -> str:
     ]
     for cmd, help_text in cmds:
         lines.append(f"• `{cmd}` — {help_text}")
+    btag = _brand_footer_tag()
     lines += [
         _sep(),
         f"🔙 `.help` back to menu · 🔍 `.help <word>` search",
-        f"⚡ SUKUNA-X v{BOT_VERSION} • `{_total_commands()}` total cmds",
+        f"⚡ {btag + ' • ' if btag else ''}`{_total_commands()}` total cmds",
     ]
     return "\n".join(lines)[:3950]
 
@@ -430,9 +458,9 @@ def _render_search_text(query: str) -> str:
 # ────────────────────────────────────────────────────────────────────────
 def _home_button_text() -> str:
     uptime = _fmt_uptime(time.time() - _state.START_TIME)
+    bh = _brand_header_line()
     return (
-        f"✦━━━━〔 ⚡ **SUKUNA-X DOMAIN** ⚡ 〕━━━━✦\n"
-        f"      👑 **v{BOT_VERSION} PHANTOM EDITION** 👑\n"
+        (f"{bh}\n" if bh else "") +
         f"🧩 `{len(_state.command_registry)}` plugins • ⌨️ `{_total_commands()}` commands\n"
         f"⏱ Uptime `{uptime}`\n"
         f"{_sep()}\n"
@@ -529,18 +557,23 @@ def register_builtin_commands(client) -> None:
         quote = random.choice(_SUKUNA_QUOTES)
         await event.edit("⚡ Checking pulse…", link_preview=False)
         await asyncio.sleep(0.3)
+        from .inline_menu import brand_name, brand_icon, brand_version, menu_cfg_load
+        _bc = menu_cfg_load()
+        _bn, _bi, _bv = brand_name(_bc), brand_icon(_bc, "⚡"), brand_version(_bc)
+        _hdr = (f"✦━━━━━━〔 {_bi + ' ' if _bi else ''}**{_bn}**{' ' + _bi if _bi else ''} 〕━━━━━━✦\n" if _bn else "")
+        _status_line = "💚 **ONLINE & DANGEROUS**" + (f" • `{_bv}`" if _bv else "")
         await event.edit(
-            f"✦━━━━━━〔 ⚡ **SUKUNA-X DOMAIN** ⚡ 〕━━━━━━✦\n"
-            f"💚 **ONLINE & DANGEROUS** • `v{BOT_VERSION}`\n"
+            f"{_hdr}"
+            f"{_status_line}\n"
             f"{_sep()}\n"
-            f"┃ 👤 **Owner** : {me.first_name} ({uname}) `[{me.id}]`\n"
-            f"┃ 🏷 **Account** : `{acct}` • 📡 DC `{dc}`\n"
-            f"┃ 🏓 **Ping** : `{ping:.0f} ms` • ⏱ **Up** : `{_fmt_uptime(time.time() - _state.START_TIME)}`\n"
-            f"┃ 🧩 **Plugins** : `{len(_state.command_registry)}` • ⌨️ **Cmds** : `{_total_commands()}`\n"
-            f"┃ 🛡️ {safety_line()}\n"
-            f"{_sep()}\n"
-            f"🖤 {quote}\n"
-            f"📖 `.help` · 🕹 `.menu` · 🎬 `.anims` · 📜 `.plist` · 📊 `.stats`",
+            + (f"┃ 👤 **Owner** : {me.first_name} ({uname}) `[{me.id}]`\n" if _bc.get("show_owner", True) else "")
+            + f"┃ 🏷 **Account** : `{acct}` • 📡 DC `{dc}`\n"
+            f"┃ 🏓 **Ping** : `{ping:.0f} ms`" + (f" • ⏱ **Up** : `{_fmt_uptime(time.time() - _state.START_TIME)}`" if _bc.get("show_uptime", True) else "") + "\n"
+            + (f"┃ 🧩 **Plugins** : `{len(_state.command_registry)}` • ⌨️ **Cmds** : `{_total_commands()}`\n" if (_bc.get("show_mods", True) or _bc.get("show_cmds", True)) else "")
+            + (f"┃ 🛡️ {safety_line()}\n" if _bc.get("show_shield", True) else "")
+            + f"{_sep()}\n"
+            + (f"🖤 {_bc.get('custom_sub') or quote}\n" if _bc.get("show_tagline", True) else "")
+            + f"📖 `.help` · 🕹 `.menu` · 🎬 `.anims` · 📜 `.plist` · 📊 `.stats`",
             link_preview=False,
         )
 
@@ -549,6 +582,9 @@ def register_builtin_commands(client) -> None:
     async def _help_handler(event):
         query = (event.pattern_match.group(1) or "").strip()
         low = query.lower().lstrip(".")
+        if low in ("-i", "inline", "menu"):
+            from .inline_menu import open_inline_menu
+            return await open_inline_menu(client, event, query="menu")
         page = 1
         if low.isdigit():
             page = max(1, int(low))
@@ -583,19 +619,14 @@ def register_builtin_commands(client) -> None:
             pass
         await event.edit(_render_home_text(1), link_preview=False)
 
-    # ── .menu : interactive button menu (with safe text fallback) ───────
-    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.menu$"))
+    # ── .menu / .imenu : ultra-premium inline assistant-bot menu ────────
+    from .inline_menu import open_inline_menu, register_menu_commands
+
+    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.(?:menu|imenu)$"))
     async def _menu_handler(event):
-        try:
-            buttons, _ = _menu_buttons(1)
-            await event.edit(_home_button_text(), buttons=buttons, link_preview=False)
-        except Exception as e:
-            log.debug("Button menu unavailable (%s) — falling back to text.", e)
-            await event.edit(
-                "🕹 Buttons not supported on this session — showing text menu.\n\n"
-                + _render_home_text(1),
-                link_preview=False,
-            )
+        await open_inline_menu(client, event, query="menu")
+
+    register_menu_commands(client)
 
     # ── callback router for button menu ─────────────────────────────────
     @client.on(events.CallbackQuery())
@@ -678,16 +709,20 @@ def register_builtin_commands(client) -> None:
             icon = _TYPE_ICONS.get(t, "📦")
             names = ", ".join(f"`{m}`" for m, _ in mods)
             lines.append(f"{icon} **{t}** ({len(mods)}): {names}")
+        from .inline_menu import brand_version
+        _bv = brand_version()
         lines += [
             "─" * 28,
             "⏱ Load times: `.pstats`",
-            f"📖 `.help <plugin>` details • ⚡ v{BOT_VERSION}",
+            "📖 `.help <plugin>` details" + (f" • ⚡ {_bv}" if _bv else ""),
         ]
         await event.edit("\n".join(lines)[:3950], link_preview=False)
 
     # ── .pstats : per-plugin load times ─────────────────────────────────
     @client.on(events.NewMessage(outgoing=True, pattern=r"^\.pstats$"))
     async def _pstats_handler(event):
+        from .inline_menu import brand_version
+        _bv = brand_version()
         lines = [
             "✦ ━━━〔 ⏱ PLUGIN LOAD TIMES 〕━━━ ✦",
         ]
@@ -697,20 +732,25 @@ def register_builtin_commands(client) -> None:
             lines.append(f"┃ {_module_icon(mod)} `{mod:<13}` "
                          f"{len(meta.get('commands', [])):>2} cmds · {ms_txt}")
         total = sum(_state.PLUGIN_LOAD_TIMES.values()) if _state.PLUGIN_LOAD_TIMES else 0
-        lines += ["─" * 28, f"Σ total boot-load: `{total:.0f}ms` • ⚡ v{BOT_VERSION}"]
+        lines += ["─" * 28, f"Σ total boot-load: `{total:.0f}ms`" + (f" • ⚡ {_bv}" if _bv else "")]
         await event.edit("\n".join(lines)[:3950], link_preview=False)
 
     # ── .stats : deep statistics ─────────────────────────────────────────
     @client.on(events.NewMessage(outgoing=True, pattern=r"^\.stats$"))
     async def _stats_handler(event):
+        from .inline_menu import brand_name, brand_version, menu_cfg_load
+        _bc = menu_cfg_load()
+        _bn, _bv = brand_name(_bc), brand_version(_bc)
         try:
             import core
             has_psutil = getattr(core, "_HAS_PSUTIL", False)
         except Exception:
             has_psutil = False
-        lines = [
-            f"✦ ━━━〔 📊 SUKUNA-X STATS 〕━━━ ✦",
-            f"┃ ⚡ Version  : `v{BOT_VERSION}` PHANTOM",
+        _st_title = f"{_bn} STATS" if _bn else "STATS"
+        lines = [f"✦ ━━━〔 📊 {_st_title} 〕━━━ ✦"]
+        if _bv:
+            lines.append(f"┃ ⚡ Version  : `{_bv}`")
+        lines += [
             f"┃ ⏱ Uptime   : `{_fmt_uptime(time.time() - _state.START_TIME)}`",
             f"┃ 🧩 Plugins : `{len(_state.command_registry)}`  ·  ⌨️ Cmds `{_total_commands()}`",
             f"┃ 🧵 Tasks   : `{len(_state.stop_processes)}` active",
@@ -752,7 +792,9 @@ def register_builtin_commands(client) -> None:
     # ── .restart ─────────────────────────────────────────────────────────
     @client.on(events.NewMessage(outgoing=True, pattern=r"^\.restart$"))
     async def _restart_handler(event):
-        await event.edit("♻️ Restarting SUKUNA-X…", link_preview=False)
+        from .inline_menu import brand_name
+        _bn = brand_name()
+        await event.edit(f"♻️ Restarting {_bn}…" if _bn else "♻️ Restarting…", link_preview=False)
         await asyncio.sleep(0.8)
         for t in list(_state.stop_processes.values()):
             if not t.done():

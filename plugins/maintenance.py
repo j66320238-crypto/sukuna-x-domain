@@ -105,9 +105,15 @@ def register_maintenance(client):
 
     @client.on(events.NewMessage(outgoing=True, pattern=r"^[.!]version$"))
     async def version_handler(event):
+        from core.inline_menu import brand_name, brand_icon, brand_version, menu_cfg_load
+        cfg = menu_cfg_load()
+        bn = brand_name(cfg) or "Private Userbot"
+        bi = brand_icon(cfg, "⚡")
+        bv = brand_version(cfg)
+        ver_line = f"`{bv}`" if bv else "`Hidden` (`.menuver on`)"
         await event.edit(
-            f"⚡ **SUKUNA-X DOMAIN**\n"
-            f"• Version: `{BOT_VERSION}`\n"
+            f"{bi + ' ' if bi else ''}**{bn}**\n"
+            f"• Version: {ver_line}\n"
             f"• Python: `{platform.python_version()}`\n"
             f"• Telethon: `{telethon_version}`"
         )

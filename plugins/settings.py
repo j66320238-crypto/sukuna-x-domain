@@ -31,6 +31,25 @@ def register_settings(client):
 COMMANDS_SETTINGS = {
     "description": "⚙️ Settings — bot customization (v7.6)",
     "commands": [
+        # inline button menu (core/inline_menu.py)
+        (".menu / .imenu / .help -i", "👑 ultra-premium interactive inline button menu via assistant bot (themes, search, stats)"),
+        (".menubot [auto|<token>|use <slot>|off]", "attach / auto-create assistant bot for `.menu` (auto-enables /setinline + feedback)"),
+        (".menuauto", "re-run @BotFather /setinline + feedback on the active menu bot"),
+        (".menustyle royal|cyber|compact", "switch `.menu` visual theme (also switchable live inside `.menu` → 🎨 Theme)"),
+        (".menucolor vivid|crimson|neon|classic", "color ALL `.menu` buttons — `vivid` (default all colored), `crimson` (Sukuna red), `neon` (blue+green), `classic`"),
+        (".menucap clean|title|full", "caption style under `.menu` wallpaper — `clean` (2-line), `title` (1-line), `full` (classic card)"),
+        (".menuwall [add|del|set|rotate|mode|preview|reset]", "🖼 full wallpaper & rotation manager (4 HD defaults, `pin.it` auto-resolve, reply to photo, next/random/fixed/off)"),
+        (".menulayout <rows> <cols>", "customize `.menu` button grid per page (e.g. `5 2`, `5 3`, `4 2`)"),
+        (".menupic <https-url|off>", "set a banner photo/GIF header for `.menu` (Ultroid-style)"),
+        (".menutitle <text|hide|show|reset>", "change/hide/reset userbot name everywhere (`.menu`, `.help`, `.alive`, `.stats`) — alias `.menuname`"),
+        (".menuname <text|hide|show|reset>", "rename or completely hide the userbot name across `.menu`, `.help`, `.alive`, `.stats`"),
+        (".menuver on|off|toggle", "hide or show version (`vX.Y`) everywhere in `.menu`, `.help`, `.alive`, `.stats`, `.version`"),
+        (".menuicon <emoji|off|reset>", "change or hide the brand icon emoji next to the name"),
+        (".menusub <text|off|reset>", "set, hide, or reset custom subtitle/quote line"),
+        (".menuhide <item|all|none>", "hide any element: `name` `ver` `icon` `owner` `mods` `cmds` `uptime` `wall` `counts` `shield` `quote` `caption` `all`"),
+        (".menushow <item|all>", "restore hidden elements in `.menu` and status cards"),
+        (".menupreset normal|minimal|stealth|brand", "one-tap preset — `stealth` = pure wallpaper + colored buttons with ZERO text!"),
+        (".menuprivacy", "show current branding/hide status (also live inside `.menu` → 🥷 Hide)"),
         # auto-delete system (botcontroller)
         (".autodeletem <sec>", "every command OUTPUT (help card, spam-done, raid-done info) auto-deletes after <sec> seconds — `.autodeletem 10` · 0/off = disable"),
         (".autodelete on/off", "new command = previous output auto-deletes (DEFAULT ON)"),
